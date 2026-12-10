@@ -13,6 +13,7 @@ anniversary better than the husband does. The setup promises a password
 story; the snap turns the router into the more faithful partner.
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -45,8 +46,24 @@ def write_entry(text: str, output_path: Path = OUTPUT_PATH) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = list(sys.argv[1:] if argv is None else argv)
-    output_path = Path(args[0]) if args else OUTPUT_PATH
+    parser = argparse.ArgumentParser(
+        description="Write the Wi-Fi punchline entry to a file."
+    )
+    parser.add_argument(
+        "output",
+        nargs="?",
+        default=None,
+        help="output path (positional, default /output/entry.txt)",
+    )
+    parser.add_argument(
+        "--output",
+        dest="output_opt",
+        default=None,
+        help="output path (named option, overrides the positional path)",
+    )
+    parsed = parser.parse_args(argv)
+    chosen = parsed.output_opt or parsed.output
+    output_path = Path(chosen) if chosen else OUTPUT_PATH
     try:
         text = validate(ENTRY)
     except ValueError as exc:

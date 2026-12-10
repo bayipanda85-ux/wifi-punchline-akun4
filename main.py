@@ -37,20 +37,22 @@ def validate(text: str) -> str:
     return stripped
 
 
-def write_entry(text: str) -> Path:
-    """Write the validated entry to /output/entry.txt and report it."""
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(text, encoding="utf-8")
-    return OUTPUT_PATH
+def write_entry(text: str, output_path: Path = OUTPUT_PATH) -> Path:
+    """Write the validated entry to the given path (default /output/entry.txt)."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(text, encoding="utf-8")
+    return output_path
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    output_path = Path(args[0]) if args else OUTPUT_PATH
     try:
         text = validate(ENTRY)
     except ValueError as exc:
         print(f"invalid entry: {exc}", file=sys.stderr)
         return 1
-    path = write_entry(text)
+    path = write_entry(text, output_path)
     print(f"wrote {len(text)} characters to {path}")
     print(text)
     return 0
